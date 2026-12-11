@@ -5498,6 +5498,49 @@ body .ux-review-edit{align-items:end}
   }
 </style>
 
+
+<style id="records-navigation-and-status-layout">
+  /* Reserve enough space for controls at every saved accessibility font size. */
+  #content #recordsTable .records-compact-table :is(th,td):nth-child(3){
+    width:13.5rem!important;min-width:13.5rem!important;max-width:none!important;
+    white-space:normal!important;text-align:left!important;box-sizing:border-box;
+  }
+  #content #recordsTable .records-compact-table .record-status-select{
+    display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    height:auto!important;min-height:38px!important;padding:7px 28px 7px 10px!important;
+    line-height:1.4!important;box-sizing:border-box;
+  }
+  #content #recordsTable [data-result-adjust-id]{
+    display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    white-space:normal!important;overflow-wrap:anywhere;line-height:1.5!important;
+    margin-top:6px!important;text-align:left;box-sizing:border-box;
+  }
+  #content #recordsTable .records-compact-table :is(th,td):nth-child(4){
+    min-width:6rem!important;white-space:nowrap!important;
+  }
+  #content .records-function-tabs .records-function-tab{
+    font-size:16px!important;font-weight:800!important;padding:12px 20px!important;
+    margin-bottom:5px!important;border:1px solid transparent!important;border-radius:9px!important;
+  }
+  #content .records-function-tabs .records-function-tab.active{
+    background:#295b9f!important;color:#fff!important;border-color:#295b9f!important;
+  }
+  #content .review-subnav{
+    display:flex;flex-wrap:wrap;gap:4px;width:fit-content;max-width:100%;
+    margin:10px 0 16px;padding:4px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;
+  }
+  #content .review-subnav .review-subnav-button{
+    appearance:none;cursor:pointer;margin:0;padding:7px 12px;border:1px solid transparent;
+    border-radius:6px;background:transparent;color:#64748b;font-size:14px!important;
+    font-weight:600;line-height:1.5;white-space:normal;
+  }
+  #content .review-subnav .review-subnav-button.active{
+    background:#fff;color:#295b9f;border-color:#d6e0ed;box-shadow:0 1px 2px rgba(15,23,42,.06);
+  }
+  #content .review-subnav-button:focus-visible,
+  #content .records-function-tab:focus-visible{outline:2px solid #2563eb;outline-offset:2px;}
+</style>
+
 </head>
 <body>
   <section id="loginPage" class="login-page">
@@ -9446,7 +9489,7 @@ function renderRecordsWorkspace(){
   refreshRecordAnomalyOptions(undefined,true);
   if(recordsActionTab==='review'){
     removeRecordsBottomScrollbar();
-    box.innerHTML=`<div class="admin-tabs compact" style="margin-bottom:14px"><button type="button" class="admin-tab ${reviewWorkMode==='qualification'?'active':''}" data-review-mode="qualification">資格審查與補正</button><button type="button" class="admin-tab ${reviewWorkMode==='results'?'active':''}" data-review-mode="results">抽籤結果調整</button></div><div id="reviewWorkContent"></div>`;
+    box.innerHTML=`<div class="review-subnav"><button type="button" class="review-subnav-button ${reviewWorkMode==='qualification'?'active':''}" data-review-mode="qualification">資格審查與補正</button><button type="button" class="review-subnav-button ${reviewWorkMode==='results'?'active':''}" data-review-mode="results">抽籤結果調整</button></div><div id="reviewWorkContent"></div>`;
     box.querySelectorAll('[data-review-mode]').forEach(button=>button.onclick=()=>{reviewWorkMode=button.dataset.reviewMode;renderRecordsWorkspace();});
     if(reviewWorkMode==='results')void renderResultAdjustmentList(box.querySelector('#reviewWorkContent'));
     else void renderUnifiedReviewList(box.querySelector('#reviewWorkContent'));
@@ -9596,7 +9639,7 @@ function recordStatusSelect(record){
     ? pendingRecordStatusChanges.get(String(record.id))
     : String(record.lottery_status||'');
   const disabled = record.result_published ? 'disabled title="已公布資料請先取消公布後再修改"' : '';
-  return `<select style="min-width:145px!important;width:145px!important" class="record-status-select" data-status-id="${record.id}" data-original="${escapeHtml(String(record.lottery_status||''))}" ${disabled}>
+  return `<select class="record-status-select" data-status-id="${record.id}" data-original="${escapeHtml(String(record.lottery_status||''))}" ${disabled}>
     <option value="" ${current===''?'selected':''}>未抽籤</option>
     <option value="中籤" ${current==='中籤'?'selected':''}>${current==='中籤'&&current===record.lottery_status?escapeHtml(resultStatusLabel(record)):'正取'}</option>
     ${/^候補[1-9]\d*$/.test(current)?`<option value="${escapeHtml(current)}" selected>備取${escapeHtml(current.slice(2))}</option>`:''}
